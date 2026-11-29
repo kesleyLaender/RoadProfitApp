@@ -8,12 +8,12 @@ public sealed record ErrorOr<TValue>
     private readonly TValue? _value;
     private readonly Error _error;
 
-    public bool IsSuccess => Error is null;
+    public bool IsSuccess => _error is null;
     public bool IsFail => !IsSuccess;
     public string? Warning { get; init; };
     public bool HasWarning => !string.IsNullOrWhiteSpace(Warning);
 
-    private ErrorOr(TValue value, string? warning)
+    private ErrorOr(TValue value, string? warning = null)
     {
         _value = value;
         _error = null;
@@ -27,12 +27,12 @@ public sealed record ErrorOr<TValue>
     }
 
     public TValue Value => IsSuccess
-        ? _value
+        ? _value!
         : throw new InvalidOperationException(
             "Não é possível acessar Value de um ErrorOr com falha.");
 
     public Error Error => IsFail
-        ? _error
+        ? _error!
         : throw new InvalidOperationException(
             "Não é possivel acessar Error de um ErrorOr com Sucesso.");
 
@@ -49,7 +49,7 @@ public ErrorOr<TValue> WithWarning(string warning)
     {
         if(IsFail)
         {
-            onError(_error);
+            onError(_error!);
             return;
         }
 
@@ -57,7 +57,7 @@ public ErrorOr<TValue> WithWarning(string warning)
     }
 
     public TResult Match<TResult>(Func<TValue, TResult> onSuccess, Func<Error, TResult> onError)
-        => IsSuccess ? onSuccess(_value!) : onError(_error);
+        => IsSuccess ? onSuccess(_value!) : onError(_error!);
 
 }
 
@@ -100,6 +100,6 @@ public enum ErrorType
 
 public static class Result
 {
-    public Success Success => default;
+    public static Success Success => default;
 }
 
