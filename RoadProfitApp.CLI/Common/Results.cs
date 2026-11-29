@@ -7,25 +7,23 @@ public sealed record ErrorOr<TValue>
 {
     private readonly TValue? _value;
     private readonly Error _error;
-    private readonly HasWarning _warning;
 
-    public bool IsSuccess { get; }
+    public bool IsSuccess => Error is null;
     public bool IsFail => !IsSuccess;
-    public string? HasWarning { get; };
+    public string? Warning { get; init; };
+    public bool HasWarning => !string.IsNullOrWhiteSpace(Warning);
 
     private ErrorOr(TValue value, string? warning)
     {
         _value = value;
-        _error = default;
-        _warning = warning;
-        IsSuccess = true;
+        _error = null;
+        Warning = warning;
     }
 
     private ErrorOr(Error error)
     {
         _value = default;
         _error = error;
-        IsSuccess = false;
     }
 
     public TValue Value => IsSuccess
@@ -43,6 +41,9 @@ public sealed record ErrorOr<TValue>
 
     public static ErrorOr<TValue> Ok(TValue value) => new (value);
     public static ErrorOr<TValue> Fail(Error error) => new (error);
+
+public ErrorOr<TValue> WithWarning(string warning)
+     => this with {Warning = warning};
 
     public void Switch(Action<TValue> onSuccess, Action<Error> onError)
     {
@@ -62,25 +63,15 @@ public sealed record ErrorOr<TValue>
 
 
 // Error
-public readonly record struct Error(
+public sealed record Error(
     ErrorType Type,
-    string Message,
-    string? InnerError = null)
+    string Message)
 {
-    public static Error Failure(string message)
-        => new (ErrorType.Failure, message);
-
     public static Error Confirmation(string message)
         => new (ErrorType.Confirmation, message);
 
     public static Error Validation(string message)
         => new (ErrorType.Validation, message);
-
-    public static Error Warning(string message)
-        => new (ErrorType.Warning, message);
-
-    public static Error Warning(string message, string innerError)
-        => new (ErrorType.Warning, message, innerError);
 
     public static Error NotFound(string message)
         => new (ErrorType.NotFound, message);
@@ -89,7 +80,10 @@ public readonly record struct Error(
         => new (ErrorType.Operational, message); 
 
     public static Error Critical(string message)
-        => new (ErrorType.Critical, string message);       
+        => new (ErrorType.Critical, message);
+
+    public static Error Conflict(string message)
+        => new (ErrorType.Conflict, message);       
 
     
 }
@@ -100,8 +94,8 @@ public enum ErrorType
     Critical,
     Validation,
     NotFound,
-    Warning,
-    Confirmation
+    Confirmation,
+    Conflict
 }
 
 public static class Result
