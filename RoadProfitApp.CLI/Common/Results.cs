@@ -59,6 +59,21 @@ public ErrorOr<TValue> WithWarning(string warning)
     public TResult Match<TResult>(Func<TValue, TResult> onSuccess, Func<Error, TResult> onError)
         => IsSuccess ? onSuccess(_value!) : onError(_error!);
 
+    public bool IsFail(
+         [MaybeNotNullWhen(true)] out TValue? value,
+         [NotNullWhen(false)] out Error error)
+    {
+       if(IsFail)
+       {
+           value = default;
+           error = _error!;
+           return true;
+       }
+       
+       value = _value!;
+       error = null;
+       return false;
+    }
 }
 
 
