@@ -3,19 +3,21 @@
 public readonly record struct Success;
 
 // ErrorOr
-public readonly record struct ErrorOr<TValue>
+public sealed record ErrorOr<TValue>
 {
     private readonly TValue? _value;
     private readonly Error _error;
+    private readonly HasWarning _warning;
 
     public bool IsSuccess { get; }
     public bool IsFail => !IsSuccess;
-    public IReadOnlyList<string?> Warnings = null;
+    public string? HasWarning { get; };
 
-    private ErrorOr(TValue value)
+    private ErrorOr(TValue value, string? warning)
     {
         _value = value;
         _error = default;
+        _warning = warning;
         IsSuccess = true;
     }
 
@@ -31,7 +33,7 @@ public readonly record struct ErrorOr<TValue>
         : throw new InvalidOperationException(
             "Não é possível acessar Value de um ErrorOr com falha.");
 
-    public Error Errors => IsFail
+    public Error Error => IsFail
         ? _error
         : throw new InvalidOperationException(
             "Não é possivel acessar Error de um ErrorOr com Sucesso.");
