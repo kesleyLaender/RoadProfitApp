@@ -11,9 +11,6 @@ public class LocalStorage(AppPaths paths, FileLogger logger)
     public bool HasActiveShift() 
         => File.Exists(paths.ActiveShiftPath);
 
-    public Result<AppState> GetState()
-        => LoadJson<AppState>(paths.AppStatePath);
-
     public Result Save(AppState stateResult)
         => WriteJsonAtomic<AppState>(paths.BaseDataDir, paths.AppStatePath, stateResult);
 
@@ -37,10 +34,10 @@ public class LocalStorage(AppPaths paths, FileLogger logger)
         { return Error.Operational(ex.Message); }
     }
 
-    public ErrorOr<int> GetLastKnownOdometer(int currentOdometer)
+    public ErrorOr<int?> GetLastKnownOdometer()
     {
         if(File.Exists(paths.AppStatePath) is false)
-            return currentOdometer;
+            return (int?)null;
 
         var stateResult = LoadJson(paths.AppStatePath);
         if (stateResult.IsFail)
