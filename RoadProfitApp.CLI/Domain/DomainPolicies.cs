@@ -2,19 +2,22 @@
 
 public static class DomainPolicies
 {
-    public static ErrorOr<Success> ValidateOdometer(int lastKnownOdometer, int currentOdometer, bool isConfirmed)
+    public static ErrorOr<Success> ValidateOdometer(int? lastKnownOdometer, int currentOdometer, bool isConfirmed)
     {
         const int MaxOdometerJump = 200;
 
-        if (currentOdometer < lastKnownOdometer)
+        if (lastKnownOdometer is not int lastOdometer)
+            return Result.Success;
+
+        if (currentOdometer < lastOdometer)
             return Error.Validation(
-                $"Odometro informado é menor que o ultimo conhecido {lastKnownOdometer}");
+                $"Odometro informado é menor que o ultimo conhecido {lastOdometer}");
 
-        int odometerJump = currentOdometer - lastKnownOdometer;
+        int odometerJump = currentOdometer - lastOdometer;
 
-        if (odometerJump > MaxOdometerJump && isConfirmed is false)
+        if (isConfirmed is false && odometerJump > MaxOdometerJump)
             return Error.Confirmation(
-                $"Salto suspeito de {odometerJump} km no odometro em relação ao ultimo registrado {lastKnownOdometer}");
+                $"Salto suspeito de {odometerJump} km no odometro em relação ao ultimo registrado {lastOdometer}");
 
         return Result.Success;
     }
@@ -26,7 +29,7 @@ public static class DomainPolicies
         if (minutesAgo is 0)
             return now;
 
-        if (minutesAgo > MaxRetroactiveMinutes && isConfirmed is false)
+        if (isConfirmed is false && minutesAgo > MaxRetroactiveMinutes)
             return Error.Confirmation(
                 $"Tempo retroativo suspeito {minutesAgo}");
         

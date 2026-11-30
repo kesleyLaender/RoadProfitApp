@@ -1,4 +1,6 @@
-﻿namespace RoadProfitApp.CLI.Common;
+﻿using System.Diagnostics.CodeAnalysis;
+
+namespace RoadProfitApp.CLI.Common;
 
 public readonly record struct Success;
 
@@ -6,24 +8,28 @@ public readonly record struct Success;
 public sealed record ErrorOr<TValue>
 {
     private readonly TValue? _value;
-    private readonly Error _error;
+    private readonly Error? _error;
 
     public bool IsSuccess => _error is null;
-    public bool IsFail => !IsSuccess;
-    public string? Warning { get; init; };
+    public bool IsFailure => !IsSuccess;
+    public string? Warning { get; init; }
+    public string? Details { get; init; }
     public bool HasWarning => !string.IsNullOrWhiteSpace(Warning);
 
-    private ErrorOr(TValue value, string? warning = null)
+    public ErrorOr(TValue value, string? warning = null, string? details = null)
     {
         _value = value;
         _error = null;
         Warning = warning;
+        Details = details;
     }
 
-    private ErrorOr(Error error)
+    public ErrorOr(Error error)
     {
         _value = default;
         _error = error;
+        Warning = null;
+        Details = null;
     }
 
     public TValue Value => IsSuccess
@@ -31,7 +37,7 @@ public sealed record ErrorOr<TValue>
         : throw new InvalidOperationException(
             "Não é possível acessar Value de um ErrorOr com falha.");
 
-    public Error Error => IsFail
+    public Error Error => IsFailure
         ? _error!
         : throw new InvalidOperationException(
             "Não é possivel acessar Error de um ErrorOr com Sucesso.");
@@ -42,12 +48,9 @@ public sealed record ErrorOr<TValue>
     public static ErrorOr<TValue> Ok(TValue value) => new (value);
     public static ErrorOr<TValue> Fail(Error error) => new (error);
 
-public ErrorOr<TValue> WithWarning(string warning)
-     => this with {Warning = warning};
-
     public void Switch(Action<TValue> onSuccess, Action<Error> onError)
     {
-        if(IsFail)
+        if(IsFailure)
         {
             onError(_error!);
             return;
@@ -60,12 +63,12 @@ public ErrorOr<TValue> WithWarning(string warning)
         => IsSuccess ? onSuccess(_value!) : onError(_error!);
 
     public bool IsFail(
-         [MaybeNotNullWhen(true)] out TValue? value,
-         [NotNullWhen(false)] out Error error)
+         [MaybeNullWhen(true] out TValue value,
+         [NotNullWhen(true)] out Error? error)
     {
-       if(IsFail)
+       if(IsFailure)
        {
-           value = default;
+           value = default!;
            error = _error!;
            return true;
        }
@@ -73,6 +76,18 @@ public ErrorOr<TValue> WithWarning(string warning)
        value = _value!;
        error = null;
        return false;
+    }
+
+    public bool IsFail([NotNullWhen(true)] out Error? error)
+    {
+        if(IsFailure)
+        {
+            error = _error!;
+            return true;
+        }
+
+        error = null;
+        return false;
     }
 }
 
@@ -115,6 +130,14 @@ public enum ErrorType
 
 public static class Result
 {
-    public static Success Success => default;
+    public static Success Success => new();
 }
 
+public static class ErrorOrExtensions
+{
+    public static ErrorOr<TValue> WithWarning<TValue>(
+        this TValue value,
+        string warning,
+        string? details = null)
+        => new ErrorOr<TValue>(value, warning, details);
+}

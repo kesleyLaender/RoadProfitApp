@@ -11,24 +11,26 @@ public class LocalStorage(AppPaths paths, FileLogger logger)
     public bool HasActiveShift() 
         => File.Exists(paths.ActiveShiftPath);
 
-    public Result Save(AppState stateResult)
-        => WriteJsonAtomic<AppState>(paths.BaseDataDir, paths.AppStatePath, stateResult);
+    public ErrorOr<Success> Save(int currentOdometer, DateTime registeredAt)
+    {
+        var state = new AppState(currentOdometer, registeredAt);
+        return WriteJsonAtomic(paths.BaseDataDir, paths.AppStatePath, state);
+    }
+    public ErrorOr<Success> Save(ActiveShift shift)
+        => WriteJsonAtomic(paths.BaseDataDir, paths.ActiveShiftPath, shift);
 
-    public Result Save(ActiveShift shift)
-        => WriteJsonAtomic<ActiveShift>(paths.BaseDataDir, paths.ActiveShiftPath, shift);
+    public ErrorOr<Success> Save(WorkShift shift)
+        => AppendJsonLine(paths.ShiftsPath, shift);
 
-    public Result<ActiveShift> GetActiveShift()
+    public ErrorOr<ActiveShift> GetActiveShift()
         => LoadJson<ActiveShift>(paths.ActiveShiftPath);
-
-    public Result Save(WorkShift shift)
-        => AppendJsonLine<WorkShift>(paths.ShiftsPath, shift);
 
     public ErrorOr<Success> DeleteActiveShift()
     {
         try
         {
             File.Delete(paths.ActiveShiftPath);
-            return Result.Success; 
+            return Result.Success;
         }
         catch (IOException ex)
         { return Error.Operational(ex.Message); }
@@ -39,11 +41,11 @@ public class LocalStorage(AppPaths paths, FileLogger logger)
         if(File.Exists(paths.AppStatePath) is false)
             return (int?)null;
 
-        var stateResult = LoadJson(paths.AppStatePath);
-        if (stateResult.IsFail)
-            return stateResult.Error;
+        if (LoadJson<AppState>(paths.AppStatePath)
+            .IsFail(out var appState, out var error))
+            return error;
 
-        return stateResult.Value.LastKnownOdometer;
+        return appState.LastKnownOdometer;
     }
 
     // Leitor genérico Json temporario
@@ -53,7 +55,7 @@ public class LocalStorage(AppPaths paths, FileLogger logger)
         try
         {
             jsonString = File.ReadAllText(path);
-            T? obj = JsonSerializer.Deserialize<T>(jsonString);
+            TValue? obj = JsonSerializer.Deserialize<TValue>(jsonString);
 
             return obj is null
                 ? throw new JsonException(
