@@ -71,9 +71,9 @@ public class ShiftServices(LocalStorage repo)
 
         repo.DeleteActiveShift();
 
-        return repo.Save(
-                        request.EndOdometer,
-                        request.RegisteredAt)
+        var state = new AppState(request.EndOdometer, request.RegisteredAt);
+
+        return repo.Save(state)
             .IsFail(out error)
             ? Result.Success.WithWarning("Turno salvo, mas estado não pode ser atualizado.", error.Message)
             : Result.Success;
