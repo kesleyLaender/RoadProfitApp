@@ -4,46 +4,30 @@ namespace RoadProfitApp.CLI.Application;
 
 public sealed record OpenShiftRequest
 {
-    public DateTime OccurredAt { get; }
     public int StartOdometer {  get; }
     public DateTime RegisteredAt { get; }
     public bool IsConfirmed { get; }
 
     private OpenShiftRequest(
-        DateTime occurredAt,
         int startOdometer,
         DateTime registeredAt,
         bool isConfirmed )
     {
-        OccurredAt = occurredAt;
         StartOdometer = startOdometer;
         RegisteredAt = registeredAt;
-        IsConfirmed = isConfirmed;
+        IsConfirmed = timeIsConfirmed;
     }
 
     public static ErrorOr<OpenShiftRequest> Create(
         int minutesAgo,
         int startOdometer,
         DateTime registeredAt,
-        bool odometerIsConfirmed = false,
-        bool timeIsConfirmed = false)
-    {
-        if (startOdometer <= 0)
-            return Error.Validation(
-                "Odometro deve ser maior que zero.");
-
-        if(DomainPolicies.ResolveEventTime(
-                            minutesAgo,
-                            registeredAt,
-                            timeIsConfirmed)
-        .IsFail(out var occurredAt, out var error))
-        return error;                    
-
+        bool isConfirmed = false)
+    {               
         var request = new OpenShiftRequest(
-            occurredAt,
             startOdometer,
             registeredAt,
-            odometerIsConfirmed);
+            isConfirmed);
 
         return request;
     }
@@ -53,20 +37,17 @@ public sealed record OpenShiftRequest
 
 public sealed record CloseShiftRequest
 {
-    public DateTime OccurredAt { get; }
     public int EndOdometer { get; }
     public decimal Revenue { get; }
     public DateTime RegisteredAt { get; }
     public bool IsConfirmed { get; }
 
     private CloseShiftRequest(
-        DateTime occurredAt,
         int endOdometer,
         decimal revenue,
         DateTime registeredAt,
         bool isConfirmed)
     {
-        OccurredAt = occurredAt;
         EndOdometer = endOdometer;
         Revenue = revenue;
         RegisteredAt = registeredAt;
@@ -78,8 +59,7 @@ public sealed record CloseShiftRequest
         int endOdometer,
         decimal revenue,
         DateTime registeredAt,
-        bool odometerIsConfirmed = false,
-        bool timeIsConfirmed = false)
+        bool isConfirmed = false)
     {
         const decimal MaxRevenue = 1000m;
 
@@ -87,27 +67,15 @@ public sealed record CloseShiftRequest
             return Error.Validation(
                 "O faturamento deve ser maior que zero.");
 
-        if (revenue >= MaxRevenue)
-            return Error.Validation(
+        if (revenue >= MaxRevenue && isConfirmed is false)
+            return Error.Confirmation(
                 $"Faturamento suspeito de {revenue}.");
 
-        if (endOdometer <= 0)
-            return Error.Validation(
-                "Odometro deve ser maior que zero.");
-
-        if(DomainPolicies.ResolveEventTime(
-                            minutesAgo,
-                            registeredAt,
-                            timeIsConfirmed)
-        .IsFail(out var occurredAt, out var error))
-        return error;
-
         var request = new CloseShiftRequest(
-            occurredAt,
             endOdometer,
             revenue,
             registeredAt,
-            odometerIsConfirmed);
+            isConfirmed);
 
         return request;
     }
@@ -115,7 +83,6 @@ public sealed record CloseShiftRequest
 
 public sealed record RefuelRequest
 {
-    public DateTime OccurredAt { get; }
     public int Odometer { get; }
     public decimal TotalCost { get; }
     public decimal Liters { get; }
@@ -123,14 +90,12 @@ public sealed record RefuelRequest
     public bool IsConfirmed { get; }
 
     private RefuelRequest(
-        DateTime occurredAt,
         int odometer,
         decimal totalCost,
         decimal liters,
         DateTime registeredAt,
-        bool IsConfirmed)
+        bool isConfirmed)
     {
-        OccurredAt = occurredAt;
         Odometer = odometer;
         TotalCost = totalCost;
         Liters = liters;
@@ -138,14 +103,13 @@ public sealed record RefuelRequest
         IsConfirmed = isConfirmed;
     }
 
-    public ErrorOr<RefuelRequest> Create(
+    public static ErrorOr<RefuelRequest> Create(
         DateTime registeredAt,
         int minutesAgo,
         int odometer,
         decimal totalCost,
         decimal liters,
-        bool odometerIsConfirmed,
-        bool timeIsConfirmed)
+        bool isConfirmed = false)
     {
 
         const decimal MaxAmount = 300m;
@@ -159,24 +123,12 @@ public sealed record RefuelRequest
             return Error.Validation(
                 $"Volume abastecido deve ser maior que zero e menor que {MaxLiters}");
 
-        if(odometer <= 0)
-            return Error.Validation(
-                "Odometro deve ser maior que zero");
-
-        if(DomainPolicies.ResolveEventTime(
-            minutesAgo,
-            registeredAt,
-            timeIsConfirmed)
-        .IsFail(out var occurredAt, out var error))
-            return error;
-
         var request = new RefuelRequest(
-                            occurredAt,
                             odometer,
                             totalCost,
                             liters,
                             registeredAt,
-                            odometerIsConfirmed);
+                            isConfirmed);
 
         return request;
     }
