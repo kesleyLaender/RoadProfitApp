@@ -8,6 +8,5 @@ global using System.Text.Json.Serialization;
 global using RoadProfitApp.CLI.Common;
 
 // statics
-global using static RoadProfitApp.CLI.Infrastructure.FileLogger;
 global using static System.Globalization.CultureInfo;
 global using static RoadProfitApp.CLI.Common.ErrorType;

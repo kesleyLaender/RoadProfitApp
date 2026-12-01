@@ -27,7 +27,7 @@ public sealed record WorkShift(
         : 0m;
 }
 
-public sealed record Refueling(
+public sealed record Refuel(
     DateTime OccurredAt,
     decimal Liters,
     decimal TotalCost,

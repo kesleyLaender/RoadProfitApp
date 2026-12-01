@@ -113,3 +113,72 @@ public sealed record CloseShiftRequest
     }
 }
 
+public sealed record RefuelRequest
+{
+    public DateTime OccurredAt { get; }
+    public int Odometer { get; }
+    public decimal TotalCost { get; }
+    public decimal Liters { get; }
+    public DateTime RegisteredAt { get; }
+    public bool IsConfirmed { get; }
+
+    private RefuelRequest(
+        DateTime occurredAt,
+        int odometer,
+        decimal totalCost,
+        decimal liters,
+        DateTime registeredAt,
+        bool IsConfirmed)
+    {
+        OccurredAt = occurredAt;
+        Odometer = odometer;
+        TotalCost = totalCost;
+        Liters = liters;
+        RegisteredAt = registeredAt;
+        IsConfirmed = isConfirmed;
+    }
+
+    public ErrorOr<RefuelRequest> Create(
+        DateTime registeredAt,
+        int minutesAgo,
+        int odometer,
+        decimal totalCost,
+        decimal liters,
+        bool odometerIsConfirmed,
+        bool timeIsConfirmed)
+    {
+
+        const decimal MaxAmount = 300m;
+        const decimal MaxLiters = 55m;
+
+        if(totalCost is <= 0 or > MaxAmount)
+            return Error.Validation(
+                $"Valor abastecido deve ser maior que zero e menor que {MaxAmount}");
+        
+        if(liters is <= 0 or > MaxLiters)
+            return Error.Validation(
+                $"Volume abastecido deve ser maior que zero e menor que {MaxLiters}");
+
+        if(odometer <= 0)
+            return Error.Validation(
+                "Odometro deve ser maior que zero");
+
+        if(DomainPolicies.ResolveEventTime(
+            minutesAgo,
+            registeredAt,
+            timeIsConfirmed)
+        .IsFail(out var occurredAt, out var error))
+            return error;
+
+        var request = new RefuelRequest(
+                            occurredAt,
+                            odometer,
+                            totalCost,
+                            liters,
+                            registeredAt,
+                            odometerIsConfirmed);
+
+        return request;
+    }
+}
+
