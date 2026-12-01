@@ -1,4 +1,4 @@
-﻿namespace RoadProfitApp.CLI.Domain;
+﻿namespace RoadProfitApp.CLI.Infrastructure;
 
 public record ActiveShift(
     DateTime StartedAt,
@@ -7,4 +7,5 @@ public record ActiveShift(
 {
     public Guid Id { get; init; } = id ?? Guid.NewGuid();
 }
+
 public record AppState(int LastKnownOdometer, DateTime UpdatedAt);

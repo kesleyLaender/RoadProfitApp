@@ -10,8 +10,6 @@ public sealed record WorkShift(
     int EndOdometer,
     decimal Revenue)
 {
-
-    //Propriedades Calculadas
     [JsonIgnore]
     public int Distance => EndOdometer - StartOdometer;
 
