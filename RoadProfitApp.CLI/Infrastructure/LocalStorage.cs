@@ -11,11 +11,9 @@ public class LocalStorage(AppPaths paths, FileLogger logger)
     public bool HasActiveShift() 
         => File.Exists(paths.ActiveShiftPath);
 
-    public ErrorOr<Success> Save(int currentOdometer, DateTime registeredAt)
-    {
-        var state = new AppState(currentOdometer, registeredAt);
-        return WriteJsonAtomic(paths.BaseDataDir, paths.AppStatePath, state);
-    }
+    public ErrorOr<Success> Save(AppState state)
+        => WriteJsonAtomic(paths.BaseDataDir, paths.AppStatePath, state);
+
     public ErrorOr<Success> Save(ActiveShift shift)
         => WriteJsonAtomic(paths.BaseDataDir, paths.ActiveShiftPath, shift);
 
