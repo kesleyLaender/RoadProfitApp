@@ -8,85 +8,68 @@ public readonly record struct Success;
 public sealed record ErrorOr<TValue>
 {
     private readonly TValue? _value;
-    private readonly Error? _error;
+    private readonly List<Error> _errors;
 
-    public bool IsSuccess => _error is null;
-    public bool IsFailure => !IsSuccess;
-    public string? Warning { get; init; }
-    public string? Details { get; init; }
-    public bool HasWarning => !string.IsNullOrWhiteSpace(Warning);
+    public bool IsFailure => _errors.Count > 0;
+    public bool IsSuccess => !IsFailure;
 
-    public ErrorOr(TValue value, string? warning = null, string? details = null)
+    private ErrorOr(TValue value)
     {
         _value = value;
-        _error = null;
-        Warning = warning;
-        Details = details;
+        _errors = [];
     }
 
-    public ErrorOr(Error error)
+    private ErrorOr(List<Error> errors)
     {
         _value = default;
-        _error = error;
-        Warning = null;
-        Details = null;
+        _errors = errors;
     }
 
     public TValue Value => IsSuccess
         ? _value!
         : throw new InvalidOperationException(
-            "Não é possível acessar Value de um ErrorOr com falha.");
+            "Não é possível acessar Value de um resultado com falha.");
 
-    public Error Error => IsFailure
-        ? _error!
+    public IReadOnlyList<Error> Errors => IsFailure
+        ? _errors
         : throw new InvalidOperationException(
-            "Não é possivel acessar Error de um ErrorOr com Sucesso.");
+            "Não é possivel acessar Error de um resultado com Sucesso.");
+
+    public Error FirstError => Errors[0];
 
     public static implicit operator ErrorOr<TValue>(TValue value) => new (value);
-    public static implicit operator ErrorOr<TValue>(Error error) => new(error);
+    public static implicit operator ErrorOr<TValue>(Error error) => new ([error]);
+    public static implicit operator ErrorOr<TValue>(List<Error> errors) => new (errors);
 
     public static ErrorOr<TValue> Ok(TValue value) => new (value);
-    public static ErrorOr<TValue> Fail(Error error) => new (error);
-
-    public void Switch(Action<TValue> onSuccess, Action<Error> onError)
-    {
-        if(IsFailure)
-        {
-            onError(_error!);
-            return;
-        }
-
-        onSuccess(_value!);
-    }
-
-    public TResult Match<TResult>(Func<TValue, TResult> onSuccess, Func<Error, TResult> onError)
-        => IsSuccess ? onSuccess(_value!) : onError(_error!);
+    public static ErrorOr<TValue> Fail(Error error) => new([error]);
+    public static ErrorOr<TValue> Fail(List<Error> errors) => new (errors);
 
     public bool IsFail(
-         [MaybeNullWhen(true] out TValue value,
-         [NotNullWhen(true)] out Error? error)
+         [MaybeNullWhen(true)] out TValue value,
+         [NotNullWhen(true)] out List<Error> errors)
     {
        if(IsFailure)
        {
            value = default!;
-           error = _error!;
+           errors = _errors;
            return true;
        }
        
        value = _value!;
-       error = null;
+       errors = [];
        return false;
     }
 
-    public bool IsFail([NotNullWhen(true)] out Error? error)
+    public bool IsFail([NotNullWhen(true)] out List<Error> errors)
     {
         if(IsFailure)
         {
-            error = _error!;
+            errors = _errors;
             return true;
         }
 
-        error = null;
+        errors = [];
         return false;
     }
 }
@@ -131,13 +114,4 @@ public enum ErrorType
 public static class Result
 {
     public static Success Success => new();
-}
-
-public static class ErrorOrExtensions
-{
-    public static ErrorOr<TValue> WithWarning<TValue>(
-        this TValue value,
-        string warning,
-        string? details = null)
-        => new ErrorOr<TValue>(value, warning, details);
 }

@@ -23,6 +23,17 @@ public class LocalStorage(AppPaths paths, FileLogger logger)
     public ErrorOr<ActiveShift> GetActiveShift()
         => LoadJson<ActiveShift>(paths.ActiveShiftPath);
 
+    public ErrorOr<AppState?> GetState()
+    {
+        if (File.Exists(paths.AppStatePath) is false)
+            return (AppState?)null;
+
+        if (LoadJson<AppState>(paths.AppStatePath)
+            .IsFail(out var state, out var error))
+            return error;
+
+        return state;
+    }
     public ErrorOr<Success> DeleteActiveShift()
     {
         try
@@ -32,18 +43,6 @@ public class LocalStorage(AppPaths paths, FileLogger logger)
         }
         catch (IOException ex)
         { return Error.Operational(ex.Message); }
-    }
-
-    public ErrorOr<int?> GetLastKnownOdometer()
-    {
-        if(File.Exists(paths.AppStatePath) is false)
-            return (int?)null;
-
-        if (LoadJson<AppState>(paths.AppStatePath)
-            .IsFail(out var appState, out var error))
-            return error;
-
-        return appState.LastKnownOdometer;
     }
 
     // Leitor genérico Json temporario

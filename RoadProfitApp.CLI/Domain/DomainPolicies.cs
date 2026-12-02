@@ -12,44 +12,54 @@ public static class DomainPolicies
         if (lastKnownOdometer is not int lastOdometer)
             return Result.Success;
 
+        var errors = new List<Error>();
+
         if(currentOdometer <= 0)
-            return Error.Validation(
-                "Odometro deve ser maior que zero");
+            errors.Add( Error.Validation(
+                "Odometro deve ser maior que zero"));
 
         if (currentOdometer < lastOdometer && isConfirmed is false)
-            return Error.Confirmation(
-                $"Odometro informado é menor que o ultimo conhecido {lastOdometer}");
+            errors.Add( Error.Confirmation(
+                $"Odometro informado é menor que o ultimo conhecido {lastOdometer}"));
 
         int odometerJump = currentOdometer - lastOdometer;
 
         if (odometerJump > MaxOdometerJump && isConfirmed is false)
-            return Error.Confirmation(
-                $"Salto suspeito de {odometerJump} km no odometro em relação ao ultimo registrado {lastOdometer}");
+            errors.Add( Error.Confirmation(
+                $"Salto suspeito de {odometerJump} km no odometro em relação ao ultimo registrado {lastOdometer}"));
+
+        if (errors.Count > 0)
+            return errors;
 
         return Result.Success;
     }
 
     public static ErrorOr<DateTime> ResolveEventTime(
         int minutesAgo,
-        DateTime lastEventAt,
+        DateTime? lastEventAt,
         DateTime now,
         bool isConfirmed)
     {
         const int MaxRetroactiveMinutes = 60;
 
+        var errors = new List<Error>();
+
         if(minutesAgo < 0)
-            return Error.Validation(
-                "Minutos retroativos não pode ser menor que zero.");
+            errors.Add( Error.Validation(
+                "Minutos retroativos não pode ser menor que zero."));
         
         if (minutesAgo > MaxRetroactiveMinutes && isConfirmed is false)
-            return Error.Confirmation(
-                $"Tempo retroativo suspeito {minutesAgo}");
+            errors.Add( Error.Confirmation(
+                $"Tempo retroativo suspeito {minutesAgo}"));
 
         var occurredAt = now.AddMinutes(-minutesAgo);
         
         if(occurredAt < lastEventAt && isConfirmed is false)
-            return Error.Confirmation(
-                $"Data anterior ao ultimo registro conhecido {lastEventAt}");
+            errors.Add( Error.Confirmation(
+                $"Data anterior ao ultimo registro conhecido {lastEventAt}"));
+
+        if (errors.Count > 0)
+            return errors;
 
         return occurredAt;
     }

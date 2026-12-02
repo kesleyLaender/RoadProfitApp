@@ -1,6 +1,4 @@
-﻿using RoadProfitApp;
-
-namespace RoadProfitApp.CLI.Domain;
+﻿namespace RoadProfitApp.CLI.Domain;
 
 public sealed record WorkShift(
     Guid Id,
@@ -41,3 +39,13 @@ public sealed record Refuel(
         ? TotalCost / Liters
         : 0m;
 }
+
+public sealed record ActiveShift(
+    DateTime StartedAt,
+    int StartOdometer,
+    Guid? id = null)
+{
+    public Guid Id { get; init; } = id ?? Guid.NewGuid();
+}
+
+public sealed record AppState(int LastKnownOdometer, DateTime LastEventAt);
