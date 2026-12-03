@@ -9,15 +9,15 @@ public static class DomainPolicies
     {
         const int MaxOdometerJump = 200;
 
+        if(currentOdometer <= 0)
+            return Error.Validation(
+                "Odometro deve ser maior que zero");
+
         if (lastKnownOdometer is not int lastOdometer)
             return Result.Success;
 
         var errors = new List<Error>();
-
-        if(currentOdometer <= 0)
-            errors.Add( Error.Validation(
-                "Odometro deve ser maior que zero"));
-
+        
         if (currentOdometer < lastOdometer && isConfirmed is false)
             errors.Add( Error.Confirmation(
                 $"Odometro informado é menor que o ultimo conhecido {lastOdometer}"));
@@ -28,10 +28,9 @@ public static class DomainPolicies
             errors.Add( Error.Confirmation(
                 $"Salto suspeito de {odometerJump} km no odometro em relação ao ultimo registrado {lastOdometer}"));
 
-        if (errors.Count > 0)
-            return errors;
-
-        return Result.Success;
+        return errors > 0
+        ? errors
+        : Result.Success;
     }
 
     public static ErrorOr<DateTime> ResolveEventTime(
