@@ -22,7 +22,19 @@ public sealed record RefuelRequest(
     int Odometer,
     decimal TotalCost,
     decimal Liters,
+    FuelType Type,
     bool IsConfirmed = false);
+
+public sealed record MaintenanceRequest(
+    DateTime RegisteredAt,
+    int Odometer,
+    decimal TotalCost,
+    MaintenanceType Type,
+    string? Description = null);
+
+
+    
+
 
 
 public sealed record Response(List<string> Warnings)

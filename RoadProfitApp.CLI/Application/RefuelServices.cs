@@ -44,7 +44,8 @@ public class RefuelServices(LocalStorage repo)
             occurredAt,
             request.Liters,
             request.TotalCost,
-            request.Odometer);
+            request.Odometer,
+            request.Type);
 
         if(repo.Save(refuel).IsFail(out error))
             return error;

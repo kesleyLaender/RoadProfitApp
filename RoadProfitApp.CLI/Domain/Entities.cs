@@ -30,6 +30,7 @@ public sealed record Refuel(
     decimal Liters,
     decimal TotalCost,
     int Odometer,
+    FuelType Type,
     Guid? id = null)
 {
     public Guid Id { get; init; } = id ?? Guid.NewGuid();
@@ -49,3 +50,10 @@ public sealed record ActiveShift(
 }
 
 public sealed record AppState(int LastKnownOdometer, DateTime LastEventAt);
+
+public sealed record Maintenance(
+    DateTime OccurredAt,
+    int Odometer,
+    decimal TotalCost,
+    MaintenanceType Type,
+    string Description);
