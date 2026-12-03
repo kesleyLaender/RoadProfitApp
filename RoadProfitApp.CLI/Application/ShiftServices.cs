@@ -86,7 +86,7 @@ public class ShiftServices(LocalStorage repo)
 
         if (DomainPolicies.ValidateOdometer(
                 state?.LastKnownOdometer,
-                request.EndOdometer,
+                request.Odometer,
                 request.IsConfirmed)
             .IsFail(out error))
             errors.AddRange(error);
@@ -100,9 +100,9 @@ public class ShiftServices(LocalStorage repo)
         var workShift = new WorkShift(
             activeShift.Id,
             activeShift.StartedAt,
-            activeShift.StartOdometer,
+            activeShift.Odometer,
             occurredAt,
-            request.EndOdometer,
+            request.Odometer,
             request.Revenue);
 
         if (repo.Save(workShift).IsFail(out error))
@@ -113,7 +113,7 @@ public class ShiftServices(LocalStorage repo)
         if (repo.DeleteActiveShift().IsFail(out error))
             warnings.Add($"Falha ao deletar turno ativo: {error[0].Message}");
 
-        var newState = new AppState(request.EndOdometer, occurredAt);
+        var newState = AppState.FromEvent(state, request.Odometer, occurredAt);
 
         if (repo.Save(newState).IsFail(out error))
             warnings.Add($"Falha ao atualizar estado: {error[0].Message}");
