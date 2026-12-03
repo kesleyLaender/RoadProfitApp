@@ -7,6 +7,9 @@ public class LocalStorage(AppPaths paths, FileLogger logger)
 {
     private readonly JsonSerializerOptions _writeOptions = new()
     { WriteIndented = true };
+    private readonly JsonSerializerOptions _appendOptions = new()
+    { DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
+      WriteIndented = false };
 
     public bool HasActiveShift() 
         => File.Exists(paths.ActiveShiftPath);
@@ -22,6 +25,9 @@ public class LocalStorage(AppPaths paths, FileLogger logger)
 
     public ErrorOr<Success> Save(Refuel refuel)
         => AppendJsonLine(paths.RefuelsPath, refuel);
+
+    public ErrorOr<Success> Save(Maintenance maintenance)
+        => AppendJsonLine(paths.MaintenancesPath, maintenance);
 
     public ErrorOr<ActiveShift> GetActiveShift()
         => LoadJson<ActiveShift>(paths.ActiveShiftPath);
@@ -101,7 +107,7 @@ public class LocalStorage(AppPaths paths, FileLogger logger)
 
         try
         {
-            string line = JsonSerializer.Serialize(obj);
+            string line = JsonSerializer.Serialize(obj, _appendOptions);
             File.AppendAllText(path, line + Environment.NewLine);
             return Result.Success;
         }

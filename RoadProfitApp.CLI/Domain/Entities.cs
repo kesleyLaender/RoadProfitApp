@@ -68,4 +68,4 @@ public sealed record Maintenance(
     int Odometer,
     decimal TotalCost,
     MaintenanceType Type,
-    string Description);
+    string? Description);

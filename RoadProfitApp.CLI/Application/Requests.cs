@@ -22,7 +22,7 @@ public sealed record RefuelRequest(
     int Odometer,
     decimal TotalCost,
     decimal Liters,
-    FuelType Type = Ethanol,
+    FuelType Type,
     bool IsConfirmed = false);
 
 public sealed record MaintenanceRequest(
@@ -31,6 +31,7 @@ public sealed record MaintenanceRequest(
     int Odometer,
     decimal TotalCost,
     MaintenanceType Type,
+    bool IsConfirmed = false,
     string? Description = null);
 
 public sealed record Response(List<string> Warnings)
