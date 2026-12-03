@@ -26,7 +26,7 @@ public class ShiftServices(LocalStorage repo)
 
         if (DomainPolicies.ValidateOdometer(
                 state?.LastKnownOdometer,
-                request.StartOdometer,
+                request.Odometer,
                 request.IsConfirmed)
             .IsFail(out error))
                 errors.AddRange(error);
@@ -36,7 +36,7 @@ public class ShiftServices(LocalStorage repo)
 
         var shift = new ActiveShift(
             occurredAt,
-            request.StartOdometer);
+            request.Odometer);
 
         if (repo.Save(shift)
             .IsFail(out error))
@@ -44,7 +44,8 @@ public class ShiftServices(LocalStorage repo)
         
         var warnings = new List<string>();
 
-        var newState = new AppState(request.StartOdometer, occurredAt);
+        var newState = AppState.FromEvent(state, request.Odometer, occurredAt);
+
         if (repo.Save(newState)
             .IsFail(out error))
             warnings.Add($"Falha ao atualizar estado: {error[0].Message}");
