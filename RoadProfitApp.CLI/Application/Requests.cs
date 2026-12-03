@@ -5,14 +5,14 @@ namespace RoadProfitApp.CLI.Application;
 public sealed record OpenShiftRequest(
     DateTime RegisteredAt,
     int MinutesAgo,
-    int StartOdometer,
+    int Odometer,
     bool IsConfirmed);
 
 
 public sealed record CloseShiftRequest(
     DateTime RegisteredAt,
     int MinutesAgo,
-    int EndOdometer,
+    int Odometer,
     decimal Revenue,
     bool IsConfirmed);
 
