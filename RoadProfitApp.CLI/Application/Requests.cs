@@ -24,3 +24,8 @@ public sealed record RefuelRequest(
     decimal Liters,
     bool IsConfirmed = false);
 
+
+public sealed record Response(List<string> Warnings)
+    {
+        public Response() : this([]) { }
+    }

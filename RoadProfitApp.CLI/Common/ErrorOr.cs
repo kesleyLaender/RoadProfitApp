@@ -46,8 +46,8 @@ public sealed record ErrorOr<TValue>
     public static ErrorOr<TValue> Fail(List<Error> errors) => new (errors);
 
     public bool IsFail(
-         [MaybeNullWhen(true)] out TValue value,
-         [NotNullWhen(true)] out List<Error> errors)
+         [NotNullWhen(true)] out List<Error> errors,
+         [MaybeNullWhen(true)] out TValue value)
     {
        if(IsFailure)
        {

@@ -4,14 +4,14 @@ namespace RoadProfitApp.CLI.Application;
 
 public class ShiftServices(LocalStorage repo)
 {
-    public ErrorOr<ShiftResponse> Open(OpenShiftRequest request)
+    public ErrorOr<Response> Open(OpenShiftRequest request)
     {
         if (repo.HasActiveShift())
             return Error.Conflict(
                 "Já existe um turno em aberto!");
 
         if (repo.GetState()
-            .IsFail(out var state, out var error))
+            .IsFail(out var error, out var state))
             return error;
 
         var errors = new List<Error>();
@@ -21,7 +21,7 @@ public class ShiftServices(LocalStorage repo)
                 state?.LastEventAt,
                 request.RegisteredAt,
                 request.IsConfirmed)
-            .IsFail(out var occurredAt, out error))
+            .IsFail(out error, out var occurredAt))
                 errors.AddRange(error);
 
         if (DomainPolicies.ValidateOdometer(
@@ -49,18 +49,18 @@ public class ShiftServices(LocalStorage repo)
             .IsFail(out error))
             warnings.Add($"Falha ao atualizar estado: {error[0].Message}");
 
-        return new ShiftResponse(warnings);
+        return new Response(warnings);
     }
 
 
-    public ErrorOr<ShiftResponse> Close(CloseShiftRequest request)
+    public ErrorOr<Response> Close(CloseShiftRequest request)
     {
         if (repo.HasActiveShift() is false)
             return Error.Conflict(
                 "Não existe um turno ativo para fechar.");
 
         if (repo.GetState()
-            .IsFail(out var state, out var error))
+            .IsFail(out var error, out var state))
             return error;
 
         var errors = new List<Error>();
@@ -80,7 +80,7 @@ public class ShiftServices(LocalStorage repo)
                 state?.LastEventAt,
                 request.RegisteredAt,
                 request.IsConfirmed)
-            .IsFail(out var occurredAt, out error))
+            .IsFail(out error, out var occurredAt))
             errors.AddRange(error);
 
         if (DomainPolicies.ValidateOdometer(
@@ -93,7 +93,7 @@ public class ShiftServices(LocalStorage repo)
         if (errors.Count > 0)
             return errors;
 
-        if (repo.GetActiveShift().IsFail(out var activeShift, out error))
+        if (repo.GetActiveShift().IsFail(out error, out var activeShift))
             return error;
 
         var workShift = new WorkShift(
@@ -117,12 +117,9 @@ public class ShiftServices(LocalStorage repo)
         if (repo.Save(newState).IsFail(out error))
             warnings.Add($"Falha ao atualizar estado: {error[0].Message}");
 
-        return new ShiftResponse(warnings);
+        return new Response(warnings);
             
     }
 
-    public sealed record ShiftResponse(List<string> Warnings)
-    {
-        public ShiftResponse() : this([]) { }
-    }
+    
 }
