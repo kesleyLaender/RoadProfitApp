@@ -49,7 +49,19 @@ public sealed record ActiveShift(
     public Guid Id { get; init; } = id ?? Guid.NewGuid();
 }
 
-public sealed record AppState(int LastKnownOdometer, DateTime LastEventAt);
+public sealed record AppState(int LastKnownOdometer, DateTime LastEventAt)
+{
+    public static AppState FromEvent(AppState? current, int eventOdometer, DateTime occurredAt)
+    {
+        if (current is null)
+            return new AppState(eventOdometer, occurredAt);
+
+        var latestOdometer = Math.Max(current.LastKnownOdometer, eventOdometer);
+        var latestTime = occurredAt > current.LastEventAt ? occurredAt : current.LastEventAt;
+
+        return new AppState(latestOdometer, latestTime);
+    }
+}
 
 public sealed record Maintenance(
     DateTime OccurredAt,
