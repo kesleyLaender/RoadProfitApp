@@ -20,6 +20,9 @@ public class LocalStorage(AppPaths paths, FileLogger logger)
     public ErrorOr<Success> Save(WorkShift shift)
         => AppendJsonLine(paths.ShiftsPath, shift);
 
+    public ErrorOr<Success> Save(Refuel refuel)
+        => AppendJsonLine(paths.RefuelsPath, refuel);
+
     public ErrorOr<ActiveShift> GetActiveShift()
         => LoadJson<ActiveShift>(paths.ActiveShiftPath);
 
