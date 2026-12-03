@@ -42,8 +42,8 @@ public sealed record Refuel(
 }
 
 public sealed record ActiveShift(
-    DateTime StartedAt,
-    int StartOdometer,
+    DateTime OccurredAt,
+    int Odometer,
     Guid? id = null)
 {
     public Guid Id { get; init; } = id ?? Guid.NewGuid();
