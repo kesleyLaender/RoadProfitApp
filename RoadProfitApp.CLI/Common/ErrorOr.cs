@@ -35,8 +35,6 @@ public sealed record ErrorOr<TValue>
         : throw new InvalidOperationException(
             "Não é possivel acessar Error de um resultado com Sucesso.");
 
-    public Error FirstError => Errors[0];
-
     public static implicit operator ErrorOr<TValue>(TValue value) => new (value);
     public static implicit operator ErrorOr<TValue>(Error error) => new ([error]);
     public static implicit operator ErrorOr<TValue>(List<Error> errors) => new (errors);
