@@ -99,7 +99,7 @@ public class ShiftServices(LocalStorage repo)
 
         var workShift = new WorkShift(
             activeShift.Id,
-            activeShift.StartedAt,
+            activeShift.OccurredAt,
             activeShift.Odometer,
             occurredAt,
             request.Odometer,
