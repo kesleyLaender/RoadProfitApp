@@ -115,3 +115,12 @@ public static class Result
 {
     public static Success Success => new();
 }
+
+public static class ErrorListExtensions
+{
+    extension(IReadOnlyList<Error> errors)
+    {
+        public Error FirstError => errors[0];
+        public string FirstMessage => errors[0].Message;
+    }
+}

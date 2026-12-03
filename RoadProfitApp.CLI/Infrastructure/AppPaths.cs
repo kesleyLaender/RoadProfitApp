@@ -8,6 +8,7 @@ public class AppPaths
     public readonly string ShiftsPath;
     public readonly string LogFilePath;
     public readonly string RefuelsPath;
+    public readonly string MaintenancesPath;
 
     public AppPaths(string? customDataDir = null)
     {
@@ -17,6 +18,7 @@ public class AppPaths
         ShiftsPath = Path.Combine(BaseDataDir, "shifts.jsonl");
         LogFilePath = Path.Combine(BaseDataDir, "logs.jsonl");
         RefuelsPath = Path.Combine(BaseDataDir, "refuels.jsonl");
+        MaintenancesPath = Path.Combine(BaseDataDir, "maintenances.jsonl");
 
         Directory.CreateDirectory(BaseDataDir);
     }

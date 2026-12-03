@@ -54,7 +54,7 @@ public class RefuelServices(LocalStorage repo)
         var newState = new AppState(request.Odometer, occurredAt);
 
         if(repo.Save(newState).IsFail(out error))
-            warnings.Add($"Falha ao atualizar o estado. {error[0].Message}");
+            warnings.Add($"Falha ao atualizar o estado. {error.FirstMessage}");
 
         return new Response(warnings);
     }
