@@ -1,69 +1,29 @@
 ﻿using RoadProfitApp.CLI.Application;
-using RoadProfitApp.CLI.Infrastructure;
+using RoadProfitApp.CLI.Commands;
 using RoadProfitApp.CLI.Common;
+using RoadProfitApp.CLI.Infrastructure;
+using System.CommandLine;
 
 namespace RoadProfitApp.CLI;
 
 public class Program
 {
-    public static void Main(string[] args)
+    public static int Main(string[] args)
     {
-        var logger = new FileLogger();
-        var repo = new LocalStorage(logger);
+        var paths = new AppPaths();
+        var logger = new FileLogger(paths);
+        var repo = new LocalStorage(paths, logger);
         var shiftService = new ShiftServices(repo);
 
-        WriteLine("===========RoadProfit=============");
-        WriteLine("1- Abrir turno");
-        WriteLine("2- Encerrar turno");
-        WriteLine("3- Registrar abastecimento");
-        WriteLine("4- Registrar manutenção");
-        Write("\nInforme a opção: ");
-        string option = ReadLine()?.Trim() ?? string.Empty;
+        var rootCommand = new RootCommand("RoadProfit CLI");
+        rootCommand.Subcommands.Add(ShiftCommands.Build(shiftService));
 
-        switch (option)
-        {
-            case "1"
+        return rootCommand.Parse(args).Invoke();
 
-                var startOdometer = GetValidInt("Informe o odometro Atual.");
-
-                var retroResult = GetTimeStamp();
-                if (retroResult.IsFail) { WriteLine(retroResult.Error.Message); break; }
-                var startTime = retroResult.Value;
-
-                var request = new OpenShiftRequest(startOdometer, startTime);
-                while (true)
-                {
-                    var response = shiftService.Open(request);
-                    if (response is FailureResponse) { WriteLine(response.Message); break; } 
-
-                    if (response is WarningResponse)
-                    {
-                        WriteLine(response.Message);
-                        request = request with { ConfirmWarnings = true };
-                        continue; 
-                    }
-                    WriteLine(response.Message);
-                    break;
-
-                }
-
-        }
-    }
-}
-/*
-            case "2":
-                shiftService.CloseShift();
-                return;
-        }
-
-
-
+        
     }
 
 }
-       
-   
-
 
 
 
