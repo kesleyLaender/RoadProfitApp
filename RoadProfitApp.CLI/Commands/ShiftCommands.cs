@@ -10,6 +10,7 @@ internal class ShiftCommands
         var shiftCommand = new Command("shift", "Gerencia turnos de trabalho.");
 
         shiftCommand.Subcommands.Add(BuildOpenCommand(shiftService));
+shiftCommand.Subcommands.Add(BuildCloseCommand(shiftService));
 
         return shiftCommand;
     }
