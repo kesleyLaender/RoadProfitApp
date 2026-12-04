@@ -1,4 +1,4 @@
-﻿using RoadProfitApp.CLI.Models;
+﻿using RoadProfitApp.CLI.Domain;
 using Xunit;
 
 namespace RoadProfitApp.Tests;
