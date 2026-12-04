@@ -22,19 +22,19 @@ public class RefuelServices(LocalStorage repo)
             errors.Add( Error.Validation(
                 $"Volume abastecido deve ser maior que zero e menor que {MaxLiters}"));
 
+        if(DomainPolicies.ValidateOdometer(
+            state?.LastKnownOdometer,
+            request.Odometer,
+            request.IsConfirmed)
+        .IsFail(out error))
+            errors.AddRange(error);
+
         if(DomainPolicies.ResolveEventTime(
             request.MinutesAgo,
             state?.LastEventAt,
             request.RegisteredAt,
             request.IsConfirmed)
         .IsFail(out error, out var occurredAt))
-            errors.AddRange(error);
-
-        if(DomainPolicies.ValidateOdometer(
-            state?.LastKnownOdometer,
-            request.Odometer,
-            request.IsConfirmed)
-        .IsFail(out error))
             errors.AddRange(error);
 
         if(errors.Count > 0)

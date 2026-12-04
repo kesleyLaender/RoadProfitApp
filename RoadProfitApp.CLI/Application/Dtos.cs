@@ -4,17 +4,17 @@ namespace RoadProfitApp.CLI.Application;
 
 public sealed record OpenShiftRequest(
     DateTime RegisteredAt,
-    int MinutesAgo,
+    int? MinutesAgo,
     int Odometer,
-    bool IsConfirmed);
+    bool IsConfirmed = false);
 
 
 public sealed record CloseShiftRequest(
     DateTime RegisteredAt,
-    int MinutesAgo,
+    int? MinutesAgo,
     int Odometer,
     decimal Revenue,
-    bool IsConfirmed);
+    bool IsConfirmed = false);
 
 public sealed record RefuelRequest(
     DateTime RegisteredAt,

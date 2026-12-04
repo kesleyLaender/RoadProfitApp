@@ -16,6 +16,13 @@ public class ShiftServices(LocalStorage repo)
 
         var errors = new List<Error>();
 
+        if (DomainPolicies.ValidateOdometer(
+                state?.LastKnownOdometer,
+                request.Odometer,
+                request.IsConfirmed)
+            .IsFail(out error))
+                errors.AddRange(error);
+
         if (DomainPolicies.ResolveEventTime(
                 request.MinutesAgo,
                 state?.LastEventAt,
@@ -24,12 +31,6 @@ public class ShiftServices(LocalStorage repo)
             .IsFail(out error, out var occurredAt))
                 errors.AddRange(error);
 
-        if (DomainPolicies.ValidateOdometer(
-                state?.LastKnownOdometer,
-                request.Odometer,
-                request.IsConfirmed)
-            .IsFail(out error))
-                errors.AddRange(error);
 
         if (errors.Count > 0)
             return errors;
@@ -76,19 +77,19 @@ public class ShiftServices(LocalStorage repo)
             errors.Add( Error.Confirmation(
                 $"Faturamento suspeito de {request.Revenue}."));
 
+        if (DomainPolicies.ValidateOdometer(
+                state?.LastKnownOdometer,
+                request.Odometer,
+                request.IsConfirmed)
+            .IsFail(out error))
+            errors.AddRange(error);
+
         if (DomainPolicies.ResolveEventTime(
                 request.MinutesAgo,
                 state?.LastEventAt,
                 request.RegisteredAt,
                 request.IsConfirmed)
             .IsFail(out error, out var occurredAt))
-            errors.AddRange(error);
-
-        if (DomainPolicies.ValidateOdometer(
-                state?.LastKnownOdometer,
-                request.Odometer,
-                request.IsConfirmed)
-            .IsFail(out error))
             errors.AddRange(error);
 
         if (errors.Count > 0)

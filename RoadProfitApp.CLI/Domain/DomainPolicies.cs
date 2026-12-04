@@ -11,21 +11,20 @@ public static class DomainPolicies
 
         if(currentOdometer <= 0)
             return Error.Validation(
-                "Odometro deve ser maior que zero");
+                 "Odometro deve ser maior que zero");
 
-        if (lastKnownOdometer is not int lastOdometer)
-            return Result.Success;
+        if (lastKnownOdometer is int lastOdometer)
+        {
+            int odometerJump = currentOdometer - lastOdometer;
 
-        int odometerJump = currentOdometer - lastOdometer;
-        
-        if (currentOdometer < lastOdometer && isConfirmed is false)
-            return Error.Confirmation(
-                $"Odometro informado é menor que o ultimo conhecido {lastOdometer}");
+            if (currentOdometer < lastOdometer && isConfirmed is false)
+                return Error.Confirmation(
+                    $"Odometro informado é menor que o ultimo conhecido {lastOdometer}");
 
-        if (odometerJump > MaxOdometerJump && isConfirmed is false)
-            return Error.Confirmation(
-                $"Salto suspeito de {odometerJump} km no odometro em relação ao ultimo registrado {lastOdometer}");
-
+            if (odometerJump > MaxOdometerJump && isConfirmed is false)
+                return Error.Confirmation(
+                    $"Salto suspeito de {odometerJump} km no odometro em relação ao ultimo registrado {lastOdometer}");
+        }
         return Result.Success;
     }
 
@@ -52,10 +51,10 @@ public static class DomainPolicies
         else { occurredAt = now; }
 
         if(lastEventAt is not null &&
-        occurredAt < lastEventAt &&
-        isConfirmed is false)
+           occurredAt < lastEventAt &&
+           isConfirmed is false)
             return Error.Confirmation(
-                $"Data anterior ao ultimo registro conhecido {lastEventAt}");
+                $"Data anterior ao ultimo registro conhecido: {lastEventAt}");
 
         return occurredAt;
     }
