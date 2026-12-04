@@ -44,9 +44,9 @@ public sealed record Refuel(
 public sealed record ActiveShift(
     DateTime OccurredAt,
     int Odometer,
-    Guid? id = null)
+    Guid Id = default)
 {
-    public Guid Id { get; init; } = id ?? Guid.NewGuid();
+    public Guid Id { get; init; } = Id == Guid.Empty ? Guid.NewGuid() : Id;
 }
 
 public sealed record AppState(int LastKnownOdometer, DateTime LastEventAt)
