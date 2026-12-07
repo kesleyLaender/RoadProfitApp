@@ -1,40 +1,31 @@
-﻿using System;
-using RoadProfitApp.CLI.Services;
+﻿using RoadProfitApp.CLI.Application;
+using RoadProfitApp.CLI.Commands;
+using RoadProfitApp.CLI.Common;
+using RoadProfitApp.CLI.Infrastructure;
+using System.CommandLine;
 
 namespace RoadProfitApp.CLI;
 
 public class Program
 {
-    public static void Main(string[] args)
+    public static int Main(string[] args)
     {
+        var paths = new AppPaths();
+        var logger = new FileLogger(paths);
+        var repo = new LocalStorage(paths, logger);
+        var shiftService = new ShiftServices(repo);
+        var refuelService = new RefuelServices(repo);
+        var maintService = new MaintenanceServices(repo);
 
-        Console.WriteLine("===========RoadProfit=============");
-        Console.WriteLine("1- Abrir turno");
-        Console.WriteLine("2- Encerrar turno");
-        Console.WriteLine("3- Registrar abastecimento");
-        Console.WriteLine("4- Registrar manutenção");
-        Console.Write("\nInforme a opção: ");
-        string? option = Console.ReadLine();
+        var rootCommand = new RootCommand("RoadProfit CLI");
+        rootCommand.Subcommands.Add(Commands.Commands.Build(shiftService, refuelService, maintService));
 
-        switch (option)
-        {
-            case "1":
-                ShiftServices.OpenShift();
-                return;
+        return rootCommand.Parse(args).Invoke();
 
-            case "2":
-                ShiftServices.CloseShift();
-                return;
-        }
-
-
-
+        
     }
 
 }
-       
-   
-
 
 
 
