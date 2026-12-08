@@ -18,7 +18,7 @@ public sealed record CloseShiftRequest(
 
 public sealed record RefuelRequest(
     DateTime RegisteredAt,
-    int MinutesAgo,
+    int? MinutesAgo,
     int Odometer,
     decimal TotalCost,
     decimal Liters,
@@ -26,7 +26,7 @@ public sealed record RefuelRequest(
     bool IsConfirmed = false);
 
 public sealed record MaintenanceRequest(
-    int MinutesAgo,
+    int? MinutesAgo,
     DateTime RegisteredAt,
     int Odometer,
     decimal TotalCost,

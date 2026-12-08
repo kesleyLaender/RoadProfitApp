@@ -1,6 +1,4 @@
 ﻿using RoadProfitApp.CLI.Application;
-using RoadProfitApp.CLI.Commands;
-using RoadProfitApp.CLI.Common;
 using RoadProfitApp.CLI.Infrastructure;
 using System.CommandLine;
 
@@ -17,8 +15,24 @@ public class Program
         var refuelService = new RefuelServices(repo);
         var maintService = new MaintenanceServices(repo);
 
+        var forceOption = new Option<bool> ("--force", "-f")
+        {
+            Description = "Força o registro ignorando avisos.",
+            Recursive = true
+        };
+
         var rootCommand = new RootCommand("RoadProfit CLI");
-        rootCommand.Subcommands.Add(Commands.Commands.Build(shiftService, refuelService, maintService));
+        rootCommand.Options.Add(forceOption);
+        
+        foreach(Command command in Commands.Commands.Build(
+            shiftService,
+            refuelService,
+            maintService,
+            forceOption
+        ))
+        {
+            rootCommand.Subcommands.Add(command);
+        }
 
         return rootCommand.Parse(args).Invoke();
 

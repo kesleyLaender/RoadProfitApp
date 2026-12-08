@@ -1,36 +1,36 @@
 ﻿using RoadProfitApp.CLI.Application;
+using RoadProfitApp.CLI.Domain;
 using System.CommandLine;
 
 namespace RoadProfitApp.CLI.Commands;
 
 public class Commands
 {
-    public static Command Build(
+    public static IEnumerable<Command> Build(
         ShiftServices shiftService,
         RefuelServices refuelService,
-        MaintenanceServices maintenanceService)
+        MaintenanceServices maintenanceService,
+        Option<bool> forceOption)
     {
-        var shiftCommand = new Command("shift", "Gerencia turnos de trabalho.");
+        var shiftCommands = new Command("shift", "Gerencia turnos de trabalho.")
+        {
+            BuildOpenCommand(shiftService, forceOption),
+            BuildCloseCommand(shiftService, forceOption)
+        };
 
-        shiftCommand.Subcommands.Add(BuildOpenCommand(shiftService));
-        shiftCommand.Subcommands.Add(BuildCloseCommand(shiftService));
-        shiftCommand.Subcommands.Add(BuildRefuelCommand(refuelService));
-        shiftCommand.Subcommands.Add(BuildMaintenanceCommand(maintenanceService));
-
-        return shiftCommand;
+        
+        var refuelCommand = new Command("refuel", "Registra um abastecimento");
+        var maintenanceCommand = new Command("maint", "Registra uma manutenção");
+        
+        return [shiftCommands,
+        refuelCommand,
+        maintenanceCommand];
     }
 
-    private static Command BuildOpenCommand(ShiftServices shiftService)
+    private static Command BuildOpenCommand(ShiftServices shiftService, Option<bool> forceOption)
     {
-        var forceOption = new Option<bool>("--force", "-f")
-        {
-            Description = "Força a abertura ignorando avisos"
-        };
-
-        var openCommand = new Command("open", "Abre um novo turno de trabalho")
-        {
-            forceOption
-        };
+        var openCommand = new Command("open", "Abre um novo turno de trabalho");
+        
 
         openCommand.SetAction(parseResult =>
         {
@@ -49,17 +49,9 @@ public class Commands
         return openCommand;
     }
 
-    private static Command BuildCloseCommand(ShiftServices shiftService)
+    private static Command BuildCloseCommand(ShiftServices shiftService, Option<bool> forceOption)
     {
-        var forceOption = new Option<bool>("--force", "-f")
-        {
-            Description = "Força o fechamento ignorando avisos"
-        };
-
-        var closeCommand = new Command("close", "Encerra o turno de trabalho atual")
-        {
-            forceOption
-        };
+        var closeCommand = new Command("close", "Encerra o turno de trabalho atual");
 
         closeCommand.SetAction(parseResult =>
         {
@@ -80,45 +72,54 @@ public class Commands
         return closeCommand;
     }
 
-    private static Command BuildRefuelCommand(RefuelServices refuelService)
+    private static Command BuildRefuelCommand(RefuelServices refuelService, Option<bool> forceOption)
     {
-        var forceOption = new Option<bool>("--force", "-f")
-        {
-            Description = "Força o registro ignorando avisos"
-        };
-
-        var refuelCommand = new Command("refuel", "Registra um abastecimento")
-        {
-            forceOption
-        };
+        var refuelCommand = new Command("refuel", "Registra um abastecimento");
 
         refuelCommand.SetAction(parseResult =>
         {
-            // TODO: plugar RefuelRequest e refuelService.Register(...)
-            Console.WriteLine("Comando refuel ainda não implementado.");
-            return 0;
+            var odometer = Helpers.ReadInt("Odometro atual: ");
+            var liters = Helpers.ReadDecimal("Litros abastecidos: ");
+            var totalCost = Helpers.ReadDecimal("Valor total: ");
+            var fuelType = Helpers.ReadFuelType();
+            var minutesAgo = Helpers.ReadOptionalInt("Quantos minutos atrasados [enter para agora]: ");
+
+            RefuelRequest request = new(
+                RegisteredAt: DateTime.Now,
+                MinutesAgo: minutesAgo,
+                Odometer: odometer,
+                TotalCost: totalCost,
+                Liters: liters,
+                Type: fuelType,
+                IsConfirmed: parseResult.GetValue(forceOption));
+
+            return Helpers.HandleResult(refuelService.Register(request), "Abastecimento registrado com sucesso.");
         });
 
         return refuelCommand;
     }
 
-    private static Command BuildMaintenanceCommand(MaintenanceServices maintenanceService)
+    private static Command BuildMaintenanceCommand(MaintenanceServices maintenanceService, Option<bool> forceOption)
     {
-        var forceOption = new Option<bool>("--force", "-f")
-        {
-            Description = "Força o registro ignorando avisos"
-        };
-
-        var maintenanceCommand = new Command("maintenance", "Registra uma manutenção")
-        {
-            forceOption
-        };
+        var maintenanceCommand = new Command("maint", "Registra uma manutenção");
 
         maintenanceCommand.SetAction(parseResult =>
         {
-            // TODO: plugar MaintenanceRequest e maintenanceService.Register(...)
-            Console.WriteLine("Comando maintenance ainda não implementado.");
-            return 0;
+            var odometer = Helpers.ReadInt("Odometro atual: ");
+            var totalCost = Helpers.ReadDecimal("Valor total pago: ");
+            var type = Helpers.ReadMaintenanceType();
+            var minutesAgo = Helpers.ReadOptionalInt("Minutos de Atraso [Enter para agora]: ");
+
+            MaintenanceRequest request = new(
+                MinutesAgo: minutesAgo,
+                RegisteredAt: DateTime.Now,
+                Odometer: odometer,
+                TotalCost: totalCost,
+                Type: type,
+                IsConfirmed: parseResult.GetValue(forceOption)
+            );
+            
+            return Helpers.HandleResult(maintenanceService.Register(request), "Manutenção registrada com sucesso.");
         });
 
         return maintenanceCommand;

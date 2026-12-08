@@ -1,5 +1,6 @@
-﻿using RoadProfitApp.CLI.Application;
-using System.CommandLine.Parsing;
+﻿
+using RoadProfitApp.CLI.Application;
+using RoadProfitApp.CLI.Domain;
 using System.Globalization;
 
 namespace RoadProfitApp.CLI.Commands;
@@ -74,6 +75,44 @@ public class Helpers
             Console.ResetColor();
         }
         return 0;
+    }
+
+    public static FuelType ReadFuelType()
+    {
+        while (true)
+        {
+            Console.WriteLine("Tipo de combustivel");
+            Console.WriteLine("[1]Etanol");
+            Console.WriteLine("[2]Gasolina");
+            var input = Console.ReadLine()?.Trim();
+    
+            if(input is "1")
+                return FuelType.Ethanol;
+
+            if(input is "2")
+                return FuelType.Gasoline;
+
+            Console.WriteLine("Opção inválida");
+        }
+    }
+
+    public static MaintenanceType ReadMaintenanceType()
+    {
+        while(true)
+        {
+            Console.WriteLine("Tipo da manutenção");
+            Console.WriteLine("[1]Preventivo");
+            Console.WriteLine("[2]Corretivo");
+            var input = Console.ReadLine()?.Trim();
+
+            if(input is "1")
+                return MaintenanceType.Preventive;
+
+            if(input is "2")
+                return MaintenanceType.Corrective;
+
+            Console.WriteLine("Opção inválida!");
+        }
     }
 }
 
