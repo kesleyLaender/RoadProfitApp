@@ -19,8 +19,8 @@ public class Commands
         };
 
         
-        var refuelCommand = new Command("refuel", "Registra um abastecimento");
-        var maintenanceCommand = new Command("maint", "Registra uma manutenção");
+        var refuelCommand = BuildRefuelCommand(refuelService, forceOption);
+        var maintenanceCommand = BuildMaintenanceCommand(maintenanceService, forceOption);
         
         return [shiftCommands,
         refuelCommand,
