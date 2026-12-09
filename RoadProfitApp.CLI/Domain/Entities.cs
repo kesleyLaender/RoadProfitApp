@@ -1,3 +1,5 @@
+using System.Text.Json.Serialization;
+
 ﻿namespace RoadProfitApp.CLI.Domain;
 
 public sealed record WorkShift(
@@ -54,7 +56,7 @@ public sealed record AppState
     public int LastKnownOdometer { get; init; }
     public DateTime LastEventAt { get; init; }
 
-    [JsonCostructor]
+    [JsonConstructor]
     private AppState(int lastKnownOdometer, DateTime lastEventAt)
     {
         LastKnownOdometer = lastKnownOdometer;
