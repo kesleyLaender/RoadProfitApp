@@ -54,11 +54,13 @@ public sealed record AppState
     public int LastKnownOdometer { get; init; }
     public DateTime LastEventAt { get; init; }
 
+    [JsonCostructor]
     private AppState(int lastKnownOdometer, DateTime lastEventAt)
     {
         LastKnownOdometer = lastKnownOdometer;
         LastEventAt = lastEventAt;
     }
+
     public static AppState FromEvent(AppState? current, int eventOdometer, DateTime occurredAt)
     {
         if (current is null)
