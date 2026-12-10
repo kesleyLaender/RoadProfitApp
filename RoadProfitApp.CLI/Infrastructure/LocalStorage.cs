@@ -50,8 +50,8 @@ public class LocalStorage(AppPaths paths, FileLogger logger)
             File.Delete(paths.ActiveShiftPath);
             return Result.Success;
         }
-        catch (IOException ex)
-        { return Error.Operational(ex.Message); }
+        catch (IOException)
+        { return Error.Operational("Falha ao deletar turno ativo."); }
     }
 
     // Leitor genérico Json temporario
@@ -68,13 +68,13 @@ public class LocalStorage(AppPaths paths, FileLogger logger)
                     "O Arquivo JSON foi lido com sucesso, mas o conteudo desserializado resultou em nulo.")
                 : obj;
         }
-        catch (IOException ex)
-            { return Error.Operational(ex.Message); }
+        catch (IOException)
+            { return Error.Operational($"Falha de ambiente ao ler o arquivo. {context}"); }
 
         catch (JsonException ex) 
         {
             logger.LogError(context, ex, jsonString);
-            return Error.Critical(ex.Message); 
+            return Error.Critical($"Falha critica de desserialização. {context}"); 
         }
     }
 
@@ -93,11 +93,11 @@ public class LocalStorage(AppPaths paths, FileLogger logger)
         catch (Exception ex) when (ex is JsonException or NotSupportedException)
         {
             logger.LogError(context, ex, obj);
-            return Error.Critical(ex.Message); 
+            return Error.Critical($"Falha critica de serialização. {context}"); 
         }
 
-        catch (IOException ex)
-            { return Error.Operational(ex.Message); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            { return Error.Operational($"Falha de ambiente ao salvar. {context}"); }
 
         finally { File.Delete(fileTemp); }
     }
@@ -114,10 +114,10 @@ public class LocalStorage(AppPaths paths, FileLogger logger)
         catch (Exception ex) when (ex is JsonException or NotSupportedException)
         {
             logger.LogError(context, ex, obj);
-            return Error.Critical(ex.Message);
+            return Error.Critical($"Falha critica de serialização. {context}");
         }
         catch (IOException ex)
-        { return Error.Operational(ex.Message); }
+        { return Error.Operational($"Falha de ambiente ao salvar. {context}"); }
     }
 }
 
