@@ -14,20 +14,20 @@ public class LocalStorage(AppPaths paths, FileLogger logger)
     public bool HasActiveShift() 
         => File.Exists(paths.ActiveShiftPath);
 
-    public ErrorOr<Success> Save(AppState state)
-        => WriteJsonAtomic(paths.BaseDataDir, paths.AppStatePath, state);
+    public ErrorOr<Success> Save(AppState state, [CallerMemberName] string caller = "")
+        => WriteJsonAtomic(paths.BaseDataDir, paths.AppStatePath, state, caller);
 
-    public ErrorOr<Success> Save(ActiveShift shift)
-        => WriteJsonAtomic(paths.BaseDataDir, paths.ActiveShiftPath, shift);
+    public ErrorOr<Success> Save(ActiveShift shift, [CallerMemberName] string caller = "")
+        => WriteJsonAtomic(paths.BaseDataDir, paths.ActiveShiftPath, shift, caller);
 
-    public ErrorOr<Success> Save(WorkShift shift)
-        => AppendJsonLine(paths.ShiftsPath, shift);
+    public ErrorOr<Success> Save(WorkShift shift, [CallerMemberName] string caller = "")
+        => AppendJsonLine(paths.ShiftsPath, shift, caller);
 
-    public ErrorOr<Success> Save(Refuel refuel)
-        => AppendJsonLine(paths.RefuelsPath, refuel);
+    public ErrorOr<Success> Save(Refuel refuel, [CallerMemberName] string caller = "")
+        => AppendJsonLine(paths.RefuelsPath, refuel, caller);
 
-    public ErrorOr<Success> Save(Maintenance maintenance)
-        => AppendJsonLine(paths.MaintenancesPath, maintenance);
+    public ErrorOr<Success> Save(Maintenance maintenance, [CallerMemberName] string caller = "")
+        => AppendJsonLine(paths.MaintenancesPath, maintenance, caller);
 
     public ErrorOr<ActiveShift> GetActiveShift()
         => LoadJson<ActiveShift>(paths.ActiveShiftPath);
@@ -50,8 +50,8 @@ public class LocalStorage(AppPaths paths, FileLogger logger)
             File.Delete(paths.ActiveShiftPath);
             return Result.Success;
         }
-        catch (IOException)
-        { return Error.Operational("Falha ao deletar turno ativo."); }
+        catch (IOException ex)
+        { return Error.Operational($"Falha ao deletar turno ativo.\n{ex.Message}"); }
     }
 
     // Leitor genérico Json temporario
@@ -68,18 +68,18 @@ public class LocalStorage(AppPaths paths, FileLogger logger)
                     "O Arquivo JSON foi lido com sucesso, mas o conteudo desserializado resultou em nulo.")
                 : obj;
         }
-        catch (IOException)
-            { return Error.Operational($"Falha de ambiente ao ler o arquivo. {context}"); }
+        catch (IOException ex)
+            { return Error.Operational($"{context}\n{ex.Message}"); }
 
         catch (JsonException ex) 
         {
             logger.LogError(context, ex, jsonString);
-            return Error.Critical($"Falha critica de desserialização. {context}"); 
+            return Error.Critical($"Falha critica de desserialização.\n{context}\n{ex.Message}"); 
         }
     }
 
     // Escritor generico Json temporario
-    private ErrorOr<Success> WriteJsonAtomic<TValue>(string baseDirectory, string path, TValue obj, [CallerMemberName] string context = "")
+    private ErrorOr<Success> WriteJsonAtomic<TValue>(string baseDirectory, string path, TValue obj, string context)
     {
         string fileTemp = Path.Combine(baseDirectory, Path.GetRandomFileName());
         try
@@ -93,11 +93,11 @@ public class LocalStorage(AppPaths paths, FileLogger logger)
         catch (Exception ex) when (ex is JsonException or NotSupportedException)
         {
             logger.LogError(context, ex, obj);
-            return Error.Critical($"Falha critica de serialização. {context}"); 
+            return Error.Critical($"Falha critica de serialização.\n{context}\n{ex.Message}"); 
         }
 
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-            { return Error.Operational($"Falha de ambiente ao salvar. {context}"); }
+            { return Error.Operational($"{context}\n{ex.Message}"); }
 
         finally { File.Delete(fileTemp); }
     }
@@ -114,10 +114,10 @@ public class LocalStorage(AppPaths paths, FileLogger logger)
         catch (Exception ex) when (ex is JsonException or NotSupportedException)
         {
             logger.LogError(context, ex, obj);
-            return Error.Critical($"Falha critica de serialização. {context}");
+            return Error.Critical($"Falha critica de serialização.\n{context}\n{ex.Message}");
         }
         catch (IOException ex)
-        { return Error.Operational($"Falha de ambiente ao salvar. {context}"); }
+        { return Error.Operational($"{context}\n{ex.Message}"); }
     }
 }
 

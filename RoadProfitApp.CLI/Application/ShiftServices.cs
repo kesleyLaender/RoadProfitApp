@@ -49,7 +49,7 @@ public class ShiftServices(LocalStorage repo)
 
         if (repo.Save(newState)
             .IsFail(out error))
-            warnings.Add($"Falha ao atualizar estado: {error.FirstMessage}");
+            warnings.Add($"Falha ao atualizar estado:\n{error.FirstMessage}");
 
         return new Response(warnings);
     }
@@ -112,12 +112,12 @@ public class ShiftServices(LocalStorage repo)
         var warnings = new List<string>();
 
         if (repo.DeleteActiveShift().IsFail(out error))
-            warnings.Add($"Falha ao deletar turno ativo: {error.FirstMessage}");
+            warnings.Add(error.FirstMessage);
 
         var newState = AppState.FromEvent(state, request.Odometer, occurredAt);
 
         if (repo.Save(newState).IsFail(out error))
-            warnings.Add($"Falha ao atualizar estado: {error.FirstMessage}");
+            warnings.Add($"Falha ao atualizar estado:\n{error.FirstMessage}");
 
         return new Response(warnings);
             
