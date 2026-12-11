@@ -3,6 +3,41 @@ using Xunit;
 
 namespace RoadProfitApp.Tests;
 
+public class PoliciesTests
+{
+	[Fact]
+	public void ValidateOdometer_WhenStateIsNull_ReturnsSuccess()
+	{
+		int? lastKnownOdometer = null;
+		int currentOdometer = 1000;
+		bool isConfirmed = false;
+
+		var result = DomainPolicies.ValidadeOdometer(
+			lastKnownOdometer,
+			currentOdometer,
+			isConfirmed);
+
+		Assert.True(result.IsSuccess);
+	}
+
+	[Theory]
+	[InlineData(false, false)]
+	[InlineData(true, true)]
+	public void ValidateOdometer_WhenOdometerRegresses_RespectsConfirmation(bool isConfirmed, bool expectedResult)
+	{
+		int? lastKnownOdometer = 1000;
+		int currentOdometer = 900;
+
+		var result = DomainPolicies.ValidateOdometer(
+			lastKnownOdometer,
+			currentOdometer,
+			isConfirmed
+		);
+
+		Assert.Equal(expectedResult, result.IsSuccess);
+	}
+}
+
 /*
 public class WorkShiftTests
 {
