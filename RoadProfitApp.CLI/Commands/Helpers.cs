@@ -56,10 +56,29 @@ public class Helpers
     {
         if (result.IsFail(out var errors, out var response))
         {
-            Console.ForegroundColor = ConsoleColor.Red;
-            foreach (var err in errors)
-                Console.Error.WriteLine($"[ERRO] {err.Message}");
-            Console.ResetColor();
+			var blockingErrors = errors.Where(e => e.Type is not ErrorType.Confirmation).ToList();
+			var confirmations = errors.Where(e => e.Type is ErrorType.Confirmation).ToList();
+
+			if(blockingErrors.Count > 0)
+			{
+				Console.ForegroundColor = ConsoleColor.Red;
+				foreach (var err in blockingErrors)
+				{
+					Console.Error.WriteLine($"[ERRO] {err.Message}");
+				}
+				Console.ResetColor();
+			}
+
+			if(confirmations.Count > 0)
+			{
+            	Console.ForegroundColor = ConsoleColor.DarkYellow;
+            	foreach (var err in confirmations)
+            	{
+                	Console.Error.WriteLine($"[ERRO] {err.Message}");
+            	}
+            	Console.ResetColor();
+            	Console.WriteLine("Utilize [--force/-f] para confirmar os erros em amarelo");
+            }
             return 1;
         }
 
