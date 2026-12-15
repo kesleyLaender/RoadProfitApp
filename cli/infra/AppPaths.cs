@@ -1,4 +1,4 @@
-﻿namespace RoadProfitApp.CLI.Infrastructure;
+﻿namespace RoadProfit.Cli.Infrastructure;
 
 public class AppPaths
 {

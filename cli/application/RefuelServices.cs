@@ -1,6 +1,6 @@
-﻿using RoadProfitApp.CLI.Domain;
-using RoadProfitApp.CLI.Infrastructure;
-namespace RoadProfitApp.CLI.Application;
+﻿using RoadProfit.Cli.Domain;
+using RoadProfit.Cli.Infrastructure;
+namespace RoadProfit.Cli.Application;
 
 public class RefuelServices(LocalStorage repo)
 {

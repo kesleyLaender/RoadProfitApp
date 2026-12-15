@@ -1,4 +1,4 @@
-﻿namespace RoadProfitApp.CLI.Domain;
+﻿namespace RoadProfit.Cli.Domain;
 
 public static class DomainPolicies
 {

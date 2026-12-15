@@ -5,8 +5,8 @@ global using System.IO;
 global using System.Text.Json.Serialization;
 
 //NameSpaces próprios
-global using RoadProfitApp.CLI.Common;
+global using RoadProfit.Cli.Common;
 
 // statics
 global using static System.Globalization.CultureInfo;
-global using static RoadProfitApp.CLI.Common.ErrorType;
+global using static RoadProfit.Cli.Common.ErrorType;

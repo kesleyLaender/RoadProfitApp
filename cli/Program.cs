@@ -1,8 +1,8 @@
-﻿using RoadProfitApp.CLI.Application;
-using RoadProfitApp.CLI.Infrastructure;
+﻿using RoadProfit.Cli.Application;
+using RoadProfit.Cli.Infrastructure;
 using System.CommandLine;
 
-namespace RoadProfitApp.CLI;
+namespace RoadProfit.Cli;
 
 public class Program
 {

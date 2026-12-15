@@ -1,8 +1,8 @@
-﻿using RoadProfitApp.CLI.Application;
-using RoadProfitApp.CLI.Domain;
+﻿using RoadProfit.Cli.Application;
+using RoadProfit.Cli.Domain;
 using System.CommandLine;
 
-namespace RoadProfitApp.CLI.Commands;
+namespace RoadProfit.Cli.Commands;
 
 public class Commands
 {

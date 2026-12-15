@@ -1,4 +1,4 @@
-﻿namespace RoadProfitApp.CLI.Infrastructure;
+﻿namespace RoadProfit.Cli.Infrastructure;
 public class FileLogger(AppPaths paths)
 {
     private readonly JsonSerializerOptions _jsonOptions = new()
