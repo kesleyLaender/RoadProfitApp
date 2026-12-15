@@ -15,11 +15,11 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\RoadProfitApp.CLI\RoadProfitApp.CLI.csproj" />
+    <Using Include="Xunit" />
   </ItemGroup>
 
   <ItemGroup>
-    <Using Include="Xunit" />
+    <ProjectReference Include="..\cli\cli.csproj" />
   </ItemGroup>
 
 </Project>
