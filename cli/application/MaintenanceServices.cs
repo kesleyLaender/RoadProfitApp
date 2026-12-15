@@ -16,14 +16,14 @@ public class MaintenanceServices(LocalStorage repo)
             errors.Add(Error.Validation(
                 "Valor total deve ser maior que zero."));
 
-        if(DomainPolicies.ValidateOdometer(
+        if(Policy.ValidateOdometer(
             state?.LastKnownOdometer,
             request.Odometer,
             request.IsConfirmed)
         .IsFail(out error))
         errors.AddRange(error);
 
-        if(DomainPolicies.ResolveEventTime(
+        if(Policy.ResolveEventTime(
             request.MinutesAgo,
             state?.LastEventAt,
             request.RegisteredAt,

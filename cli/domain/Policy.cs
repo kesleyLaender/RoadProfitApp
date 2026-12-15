@@ -1,6 +1,6 @@
 ﻿namespace RoadProfit.Cli.Domain;
 
-public static class DomainPolicies
+public static class Policy
 {
     public static ErrorOr<Success> ValidateOdometer(
         int? lastKnownOdometer,
