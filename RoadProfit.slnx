@@ -1,0 +1,7 @@
+<Solution>
+  <Project Path="src/cli/cli.csproj" />
+  <Project Path="src/domain/domain.csproj" />
+  <Project Path="src/infra/infra.csproj" />
+  <Project Path="src/app/app.csproj" />
+  <Project Path="tests/tests.csproj" />
+</Solution>

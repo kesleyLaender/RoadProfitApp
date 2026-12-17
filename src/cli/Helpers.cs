@@ -1,6 +1,6 @@
 ﻿
-using RoadProfit.Cli.Application;
-using RoadProfit.Cli.Domain;
+using RoadProfit.Application;
+using RoadProfit.Domain;
 using System.Globalization;
 
 namespace RoadProfit.Cli.Commands;

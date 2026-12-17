@@ -1,7 +1,9 @@
-using RoadProfit.Cli.Domain;
+using RoadProfit.Domain;
+using System.Text.Json;
+using System.Text.Json.Serialization;
 using System.Runtime.CompilerServices;
 
-namespace RoadProfit.Cli.Infrastructure;
+namespace RoadProfit.Infrastructure;
 
 public class LocalStorage(AppPaths paths, FileLogger logger)
 {

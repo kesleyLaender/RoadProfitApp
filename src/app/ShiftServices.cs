@@ -1,6 +1,6 @@
-﻿using RoadProfit.Cli.Infrastructure;
-using RoadProfit.Cli.Domain;
-namespace RoadProfit.Cli.Application;
+﻿using RoadProfit.Infrastructure;
+using RoadProfit.Domain;
+namespace RoadProfit.Application;
 
 public class ShiftServices(LocalStorage repo)
 {

@@ -1,6 +1,6 @@
-﻿using RoadProfit.Cli.Domain;
+﻿using RoadProfit.Domain;
 
-namespace RoadProfit.Cli.Application;
+namespace RoadProfit.Application;
 
 public sealed record OpenShiftRequest(
     DateTime RegisteredAt,

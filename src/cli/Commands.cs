@@ -1,5 +1,5 @@
-﻿using RoadProfit.Cli.Application;
-using RoadProfit.Cli.Domain;
+﻿using RoadProfit.Application;
+using RoadProfit.Domain;
 using System.CommandLine;
 
 namespace RoadProfit.Cli.Commands;

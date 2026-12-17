@@ -1,4 +1,0 @@
-<Solution>
-  <Project Path="cli/cli.csproj" />
-  <Project Path="tests/tests.csproj" />
-</Solution>

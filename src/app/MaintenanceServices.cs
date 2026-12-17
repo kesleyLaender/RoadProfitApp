@@ -1,7 +1,7 @@
-using RoadProfit.Cli.Infrastructure;
-using RoadProfit.Cli.Domain;
+using RoadProfit.Infrastructure;
+using RoadProfit.Domain;
 
-namespace RoadProfit.Cli.Application;
+namespace RoadProfit.Application;
 
 public class MaintenanceServices(LocalStorage repo)
 {

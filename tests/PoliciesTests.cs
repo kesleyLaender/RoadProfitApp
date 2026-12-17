@@ -1,4 +1,4 @@
-﻿using RoadProfit.Cli.Domain;
+﻿using RoadProfit.Domain;
 using Xunit;
 
 namespace RoadProfit.Tests;

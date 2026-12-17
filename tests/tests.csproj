@@ -19,7 +19,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\cli\cli.csproj" />
+    <ProjectReference Include="..\src\domain\domain.csproj" />
   </ItemGroup>
 
 </Project>

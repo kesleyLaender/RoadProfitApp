@@ -1,6 +1,6 @@
 ﻿using System.Diagnostics.CodeAnalysis;
 
-namespace RoadProfit.Cli.Common;
+namespace RoadProfit.Domain;
 
 public readonly record struct Success;
 

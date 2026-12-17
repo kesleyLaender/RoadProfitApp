@@ -1,6 +1,6 @@
 using System.Text.Json.Serialization;
 
-﻿namespace RoadProfit.Cli.Domain;
+﻿namespace RoadProfit.Domain;
 
 public sealed record WorkShift(
     Guid Id,
