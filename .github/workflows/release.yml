@@ -1,0 +1,39 @@
+name: Build & Release
+
+on:
+  push:
+    branches: [ main ]
+    tags: [ 'v*' ]
+  workflow_dispatch:
+
+permissions: 
+  contents: write
+
+jobs:
+  build-android:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Publish for Android (linux-bionic-arm64)
+        run: |
+          dotnet publish src/cli/cli.csproj \
+          -c Release \
+          -r linux-bionic-arm64 \
+          --self-contained false \
+          -p:PublishSingleFile=true \
+          -o publish/
+          
+      - name: Package artifact
+        run: tar -czf rp-linux-bionic-arm64.tar.gz -C publish .
+      - name: Upload to Latest Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.ref_type == 'tag' && github.ref_name || 'latest' }}
+          files: rp-linux-bionic-arm64.tar.gz
