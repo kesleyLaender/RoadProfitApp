@@ -32,6 +32,7 @@ jobs:
           
       - name: Package artifact
         run: tar -czf rp-linux-bionic-arm64.tar.gz -C publish .
+
       - name: Upload to Latest Release
         uses: softprops/action-gh-release@v2
         with:
