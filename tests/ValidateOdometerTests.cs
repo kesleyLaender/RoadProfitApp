@@ -3,11 +3,11 @@ using Xunit;
 
 namespace RoadProfit.Tests;
 
-public class PoliciesTests
+public class ValidateOdometerTests
 {
 
 	[Fact]
-	public void ValidateOdometer_WhenLastOdometerIsNull_ShouldSucceed()
+	public void WhenLastOdometerIsNull_ShouldSucceed()
 	{
 		int? lastOdometer = null;
 		int currentOdometer = 1000;
@@ -25,7 +25,7 @@ public class PoliciesTests
 	[Theory]
 	[InlineData(false,false)]
 	[InlineData(true,true)]
-	public void ValidateOdometer_WhenOdometerRegressed_ShouldRespectConfirmation(bool isConfirmed, bool expectedResult)
+	public void WhenOdometerRegressed_ShouldRespectConfirmation(bool isConfirmed, bool expectedResult)
 	{
 		int? lastOdometer = 1000;
 		int currentOdometer = 500;
@@ -42,7 +42,7 @@ public class PoliciesTests
 	[Theory]
 	[InlineData(0,false)]
 	[InlineData(-1,true)]
-	public void ValidateOdometer_WhenCurrentOdometerIsZeroOrNegative_ShouldFail(int currentOdometer,bool isConfirmed)
+	public void WhenCurrentOdometerIsZeroOrNegative_ShouldFail(int currentOdometer,bool isConfirmed)
 	{
 		int? lastOdometer = 1000;
 
@@ -58,7 +58,7 @@ public class PoliciesTests
 	[Theory]
 	[InlineData(false,false)]
 	[InlineData(true,true)]
-	public void ValidateOdometer_WhenOdometerJumpExceedsLimit_ShouldRespectConfirmation(bool isConfirmed, bool expectedResult)
+	public void WhenOdometerJumpExceedsLimit_ShouldRespectConfirmation(bool isConfirmed, bool expectedResult)
 	{
 		int? lastOdometer = 1000;
 		int currentOdometer = 1300;
