@@ -3,7 +3,7 @@ using RoadProfit.Application;
 using RoadProfit.Domain;
 using System.Globalization;
 
-namespace RoadProfit.Cli.Commands;
+namespace RoadProfit.Cli;
 
 public class Helpers
 {

@@ -2,7 +2,7 @@
 using RoadProfit.Domain;
 using System.CommandLine;
 
-namespace RoadProfit.Cli.Commands;
+namespace RoadProfit.Cli;
 
 public class Commands
 {

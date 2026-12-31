@@ -24,7 +24,7 @@ public class Program
         var rootCommand = new RootCommand("RoadProfit CLI");
         rootCommand.Options.Add(forceOption);
         
-        foreach(Command command in Commands.Commands.Build(
+        foreach(var command in Commands.Build(
             shiftService,
             refuelService,
             maintService,
